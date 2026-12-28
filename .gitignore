@@ -1,0 +1,12 @@
+
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.out
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
