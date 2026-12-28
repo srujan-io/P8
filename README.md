@@ -1,11 +1,11 @@
 
-# P8 — 8-bit Single-Cycle Processor
+# P8 -> 8-bit Single-Cycle Processor
 
 P8 is a custom-designed 8-bit processor built using Verilog HDL.
 
 The project explores computer architecture and digital hardware design through the implementation of a small instruction set, datapath, control unit, register file, ALU and memory system.
 
-## Architecture
+## defined architecture
 
 | Component | Specification |
 |---|---|
@@ -20,7 +20,7 @@ The project explores computer architecture and digital hardware design through t
 
 R0 is hardwired to zero. Arithmetic uses 8-bit wraparound.
 
-## Instruction Set
+## IS - instruction set
 
 | Instruction | Description |
 |---|---|
@@ -41,7 +41,7 @@ R0 is hardwired to zero. Arithmetic uses 8-bit wraparound.
 | JMP | Unconditional jump |
 | HALT | Halt execution |
 
-## Project Structure
+## structure of project
 
 - `rtl/` — Processor hardware modules
 - `testbench/` — Verilog simulation testbenches
@@ -49,14 +49,14 @@ R0 is hardwired to zero. Arithmetic uses 8-bit wraparound.
 - `docs/` — Architecture and datapath documentation
 - `simulation/` — Simulation output directory
 
-## Tools
+## software and tools used
 
 - Verilog HDL
 - Icarus Verilog
 - GTKWave
 - Visual Studio Code
 
-## Simulation
+## to compile and execute operations
 
 Compile the processor:
 
@@ -72,7 +72,7 @@ vvp simulation/p8_cpu.vvp
 
 Run commands from the project root because instruction memory loads `programs/program.hex` using a relative path.
 
-## Verification
+## proof of working / verified 
 
 The current prototype has demonstrated:
 
@@ -86,7 +86,7 @@ The current prototype has demonstrated:
 
 Further instruction-level and boundary-condition verification remains ongoing.
 
-## Future Improvements
+## further changes + improvements
 
 - Comprehensive self-checking ISA regression suite
 - GTKWave execution analysis
