@@ -1,0 +1,205 @@
+
+digraph P8 {
+    graph [
+        rankdir=LR,
+        bgcolor="#0B1120",
+        pad="0.45",
+        nodesep="0.55",
+        ranksep="0.9",
+        splines=ortho,
+        outputorder=edgesfirst,
+        fontname="Arial",
+        label="P8  |  8-BIT SINGLE-CYCLE PROCESSOR\nDATAPATH & CONTROL ARCHITECTURE",
+        labelloc=t,
+        fontsize=23,
+        fontcolor="#F8FAFC"
+    ];
+
+    node [
+        fontname="Arial",
+        fontsize=10,
+        style="filled",
+        color="#64748B",
+        fillcolor="#1E293B",
+        fontcolor="#F8FAFC",
+        penwidth=1.5
+    ];
+
+    edge [
+        fontname="Arial",
+        fontsize=8,
+        color="#38BDF8",
+        fontcolor="#BAE6FD",
+        penwidth=1.5,
+        arrowsize=0.7
+    ];
+
+    PC [
+        shape=record,
+        label="{PROGRAM COUNTER|{<in> NEXT PC}|{<out> PC[7:0]}}",
+        fillcolor="#172554",
+        color="#60A5FA"
+    ];
+
+    IM [
+        shape=record,
+        label="{INSTRUCTION MEMORY|256 x 16-bit|{<addr> ADDRESS}|{<data> INSTRUCTION[15:0]}}",
+        fillcolor="#312E81",
+        color="#818CF8"
+    ];
+
+    DEC [
+        shape=record,
+        label="{INSTRUCTION FIELDS|{<op> OPCODE}|{<rd> Rd}|{<rs1> Rs1}|{<rs2> Rs2}|{<imm> IMMEDIATE}}",
+        fillcolor="#1E293B",
+        color="#94A3B8"
+    ];
+
+    CU [
+        shape=record,
+        label="{CONTROL UNIT|OPCODE DECODER|{<alu> ALUControl}|{<reg> RegWrite}|{<src> ALUSrc}|{<mr> MemRead}|{<mw> MemWrite}|{<wb> MemToReg}|{<br> Branch / BranchNE}|{<jmp> Jump}|{<pcw> PCWrite}}",
+        fillcolor="#422006",
+        color="#FBBF24"
+    ];
+
+    RF [
+        shape=record,
+        label="{REGISTER FILE|8 x 8-bit|{<ra> READ ADDRESS 1|<rb> READ ADDRESS 2}|{<qa> READ DATA 1|<qb> READ DATA 2}|{<wa> WRITE ADDRESS|<wd> WRITE DATA|<we> WRITE ENABLE|<clk> CLK}}",
+        fillcolor="#083344",
+        color="#22D3EE"
+    ];
+
+    IMM [
+        shape=record,
+        label="{IMMEDIATE GENERATOR|MOVI / SIGN EXTENSION|{<in> INSTRUCTION}|{<out> IMM[7:0]}}",
+        fillcolor="#164E63",
+        color="#22D3EE"
+    ];
+
+    MUXA [
+        shape=trapezium,
+        orientation=90,
+        label="MUX A\nREG / IMM",
+        fillcolor="#334155",
+        color="#F59E0B"
+    ];
+
+    ALU [
+        shape=record,
+        label="{8-BIT ALU|{<a> A[7:0]|<b> B[7:0]|<op> ALU CONTROL}|{<y> RESULT[7:0]|<z> ZERO|<n> NEGATIVE|<c> CARRY}}",
+        fillcolor="#064E3B",
+        color="#34D399",
+        penwidth=2
+    ];
+
+    DM [
+        shape=record,
+        label="{DATA MEMORY|256 x 8-bit|{<addr> ADDRESS[7:0]|<din> WRITE DATA[7:0]|<we> MEM WRITE|<re> MEM READ}|{<dout> READ DATA[7:0]}}",
+        fillcolor="#312E81",
+        color="#818CF8"
+    ];
+
+    MUXW [
+        shape=trapezium,
+        orientation=90,
+        label="MUX W\nALU / MEM",
+        fillcolor="#334155",
+        color="#F59E0B"
+    ];
+
+    CMP [
+        shape=diamond,
+        label="A == B ?",
+        fillcolor="#422006",
+        color="#FBBF24"
+    ];
+
+    PCINC [
+        shape=record,
+        label="{PC INCREMENTER|{<in> PC}|{<out> PC + 1}}",
+        fillcolor="#172554",
+        color="#60A5FA"
+    ];
+
+    BRADD [
+        shape=record,
+        label="{BRANCH ADDER|{<pc> PC + 1}|{<off> SIGNED OFFSET}|{<out> BRANCH TARGET}}",
+        fillcolor="#172554",
+        color="#60A5FA"
+    ];
+
+    PCMUX [
+        shape=trapezium,
+        orientation=90,
+        label="PC MUX\nSEQ / BRANCH / JMP",
+        fillcolor="#1E3A5F",
+        color="#60A5FA"
+    ];
+
+    HALT [
+        shape=box,
+        style="rounded,filled",
+        label="HALT CONTROL",
+        fillcolor="#450A0A",
+        color="#F87171"
+    ];
+
+    CLK [
+        shape=plaintext,
+        label="CLOCK",
+        fontcolor="#FDE68A"
+    ];
+
+    PC:out -> IM:addr [label="8-bit address"];
+    IM:data -> DEC [label="16-bit instruction"];
+
+    DEC:op -> CU;
+    DEC:rd -> RF:wa;
+    DEC:rs1 -> RF:ra;
+    DEC:rs2 -> RF:rb;
+
+    DEC:imm -> IMM:in;
+    IMM:out -> MUXA [label="8-bit immediate"];
+
+    RF:qa -> ALU:a [label="Operand A"];
+    RF:qb -> MUXA [label="Register operand"];
+    MUXA -> ALU:b [label="Operand B"];
+
+    CU:alu -> ALU:op [color="#FBBF24"];
+    CU:src -> MUXA [color="#FBBF24"];
+    CU:reg -> RF:we [color="#FBBF24"];
+    CU:mr -> DM:re [color="#FBBF24"];
+    CU:mw -> DM:we [color="#FBBF24"];
+    CU:wb -> MUXW [color="#FBBF24"];
+
+    ALU:y -> DM:addr [label="Address"];
+    RF:qb -> DM:din [label="Store data"];
+
+    ALU:y -> MUXW [label="ALU result"];
+    DM:dout -> MUXW [label="Memory data"];
+    MUXW -> RF:wd [label="Writeback"];
+
+    RF:qa -> CMP;
+    RF:qb -> CMP;
+    CMP -> CU:br [label="Equality"];
+
+    PC:out -> PCINC:in;
+    PCINC:out -> BRADD:pc;
+    IMM:out -> BRADD:off;
+
+    PCINC:out -> PCMUX [label="Sequential PC"];
+    BRADD:out -> PCMUX [label="Branch target"];
+    DEC:imm -> PCMUX [label="Branch / jump fields"];
+    CU:br -> PCMUX [color="#FBBF24"];
+    CU:jmp -> PCMUX [color="#FBBF24"];
+    CU:pcw -> PCMUX [color="#FBBF24"];
+
+    PCMUX -> PC:in [label="Next PC"];
+
+    CLK -> RF:clk [color="#FDE68A", label="Clock"];
+    CU -> HALT [label="Halt"];
+
+    { rank=same; CU; RF; }
+    { rank=same; IMM; CMP; }
+    { rank=same; PCINC; MUXA; }
+}
